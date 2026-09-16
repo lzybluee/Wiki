@@ -1,9 +1,11 @@
 backrooms_wiki_zh_all_2024-12.zim
 bindingofisaacrebirth_en_all_maxi_2026-06.zim => Already latest: ('2026-06', '2026-06-05 14:18', '124M')
+dandwiki_en_all_maxi_2025-04.zim => Already latest: ('2025-04', '2025-04-22 14:12', '1.3G')
 gutenberg_zh_all_2025-12.zim => Already latest: ('2025-12', '2025-12-08 20:44', '301M')
 minecraftwiki_en_all_maxi_2026-05.zim
 scp-wiki-cn_2026-05.zim
 vikidia_en_all_maxi_2026-06.zim => Already latest: ('2026-06', '2026-06-10 16:58', '103M')
+whitewolfwiki_en_all_maxi_2024-06.zim => Already latest: ('2024-06', '2024-06-08 05:28', '193M')
 wikibooks_en_all_maxi_2026-04.zim => Already latest: ('2026-04', '2026-04-28 04:08', '5.8G')
 wikibooks_zh_all_maxi_2026-07.zim => Already latest: ('2026-07', '2026-07-17 03:42', '150M')
 wikihow_en_maxi_2023-03.zim

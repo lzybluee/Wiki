@@ -23,7 +23,7 @@ def check_zim(path):
         print('Error find name!', path)
         return None
 
-    if name in ['wikispecies', 'minecraftwiki', 'zh.minecraft.wiki', 'bindingofisaacrebirth']:
+    if name in ['wikispecies', 'minecraftwiki', 'zh.minecraft.wiki', 'bindingofisaacrebirth', 'dandwiki', 'whitewolfwiki']:
         url = 'https://download.kiwix.org/zim/other'
     else:
         url = 'https://download.kiwix.org/zim/' + name
