@@ -23,10 +23,10 @@ def check_zim(path):
         print('Error find name!', path)
         return None
 
-    if name in ['wikispecies', 'minecraftwiki', 'zh.minecraft.wiki', 'bindingofisaacrebirth', 'dandwiki', 'whitewolfwiki']:
-        url = 'https://download.kiwix.org/zim/other'
-    else:
+    if name in ['gutenberg', 'vikidia', 'wikibooks', 'wikipedia', 'wikiquote', 'wikisource', 'wikiversity', 'wikivoyage', 'wiktionary']:
         url = 'https://download.kiwix.org/zim/' + name
+    else:
+        url = 'https://download.kiwix.org/zim/other'
 
     while True:
         try:
@@ -68,9 +68,6 @@ def main():
         if path.endswith('.zim'):
             if (path.startswith('wikihow') or path.startswith('wikinews') or path.startswith('wikipedia_en_for_schools')
                     or path.startswith('scp') or path.startswith('backrooms')):
-                print(path)
-            elif 'minecraft' in path:
-                # Skip
                 print(path)
             else:
                 if zim := check_zim(path):
