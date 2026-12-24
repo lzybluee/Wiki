@@ -15,61 +15,55 @@
     const top_window = window.top;
     const url = window.location;
     const is_frame = window.self !== top_window && window.parent === top_window;
-    const matcher = url.pathname.match(/^\/content\/(.*?)\/(.*)$/);
-    const refresh = document.querySelector(`meta[http-equiv='refresh']`);
+    const [, zim, entry] = url.pathname.match(/^\/content\/(.*?)\/(.*)$/) ?? [];
+    const refresh = document.querySelector('meta[http-equiv="refresh"]');
     let source_ele = null;
 
     if (is_frame) {
         source_ele = top_window.document.getElementById('source_page_button');
         const random_ele = top_window.document.getElementById('kiwix_serve_taskbar_random_button');
         if (!source_ele && random_ele) {
-            source_ele = top_window.document.createElement('a');
-            source_ele.id = 'source_page_button';
-            source_ele.title = 'Go to source page';
-            source_ele.target = '_blank';
-            source_ele.style.marginLeft = '20px';
-            const source_btn = top_window.document.createElement('button');
-            source_btn.textContent = '🌐';
-            source_ele.appendChild(source_btn);
+            source_ele = Object.assign(top_window.document.createElement('a'), {
+                id: 'source_page_button',
+                title: 'Go to source page',
+                target: '_blank',
+                style: 'margin-left: 20px',
+                innerHTML: '<button>🌐</button>'
+            });
             random_ele.after(source_ele);
         }
     }
 
-    if (window.self === top_window && matcher) {
-        if (refresh) top_window.document.title = decodeURIComponent(matcher[2]).replaceAll('_', ' ');
+    if (window.self === top_window && zim) {
+        if (refresh) document.title = decodeURIComponent(entry).replaceAll('_', ' ');
 
-        const redirect_url = url.origin + '/viewer#' + matcher[1] + '/' + matcher[2] + url.hash;
+        const redirect_url = `${url.origin}/viewer#${zim}/${entry}${url.hash}`;
         console.log('Redirect url:', redirect_url);
         url.replace(redirect_url);
-    } else if (is_frame && matcher && refresh) {
+    } else if (is_frame && zim && refresh) {
         const refresh_url = refresh.getAttribute('content').match(/^\d+;URL='(.*)'$/)[1];
         console.log('Refresh url:', refresh_url);
         url.replace(refresh_url);
-    } else if (is_frame && matcher && performance.getEntriesByType('navigation')[0]?.responseStatus === 404) {
-        top_window.document.title = 'Search: ' + decodeURIComponent(matcher[2]);
+    } else if (is_frame && zim && performance.getEntriesByType('navigation')[0]?.responseStatus === 404) {
+        document.title = 'Search: ' + decodeURIComponent(entry);
         source_ele.style.display = 'none';
 
-        const search_url = url.origin + '/search?books.name=' + matcher[1] + "&pattern=" + encodeURIComponent(decodeURIComponent(matcher[2]));
+        const search_url = `${url.origin}/search?books.name=${zim}&pattern=${encodeURIComponent(decodeURIComponent(entry))}`;
         console.log('Search url:', search_url);
         url.replace(search_url);
-    } else if (is_frame && matcher) {
-        top_window.document.title = document.title + (url.hash ? (' - ' + decodeURIComponent(url.hash.slice(1)).replaceAll('_', ' ')) : '');
+    } else if (is_frame && zim) {
+        const anchor = decodeURIComponent(url.hash.slice(1)).replaceAll('_', ' ');
+        if (anchor) document.title += ` - ${anchor}`;
 
-        const source_url = document.querySelector(`link[rel='canonical']`)?.href;
-        if (source_url) {
-            source_ele.style.display = '';
-            source_ele.href = source_url + url.hash;
-        } else {
-            source_ele.style.display = 'none';
-        }
+        const source_url = document.querySelector('link[rel="canonical"]')?.href;
+        source_ele.style.display = source_url ? '' : 'none';
+        if (source_url) source_ele.href = source_url + url.hash;
 
-        if(decodeURIComponent(matcher[2]).startsWith('Category:')) {
+        if (decodeURIComponent(entry).startsWith('Category:')) {
             const observer = new MutationObserver(() => {
-                document.querySelectorAll('.mw-category-group').forEach(group => {
-                    group.querySelectorAll(`a[target='_parent']`).forEach(a => {
-                        a.href = a.href.replace('/content/', '/viewer#');
-                    });
-                });
+                for (const a of document.querySelectorAll('.mw-category-group a[target="_parent"]')) {
+                    a.href = a.href.replace('/content/', '/viewer#');
+                }
             });
 
             observer.observe(document.body, {
@@ -87,7 +81,7 @@
             }
         });
     } else if (is_frame && url.pathname === '/search') {
-        top_window.document.title = 'Search: ' + new URLSearchParams(url.search).get('pattern');
+        document.title = 'Search: ' + new URLSearchParams(url.search).get('pattern');
         source_ele.style.display = 'none';
     }
 })();
