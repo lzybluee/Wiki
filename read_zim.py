@@ -80,7 +80,7 @@ def read_zim(path, output_path):
 def main():
     for path in os.listdir(WIKI_FOLDER):
         if path.endswith('.zim') and not (path.startswith('scp') or path.startswith('backrooms')):
-            output_path = os.path.join(WIKI_FOLDER, path.replace('.zim', '.txt'))
+            output_path = os.path.join(WIKI_FOLDER, 'entries', path.replace('.zim', '.txt'))
             if not (SKIP_EXIST and os.path.exists(output_path)):
                 print(path, '=>', 'Reading')
                 read_zim(path, output_path)
