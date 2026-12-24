@@ -15,7 +15,8 @@
     const top_window = window.top;
     const url = window.location;
     const is_frame = window.self !== top_window && window.parent === top_window;
-    const [, zim, entry] = url.pathname.match(/^\/content\/(.*?)\/(.*)$/) ?? [];
+    const [, book, entry] = url.pathname.match(/^\/content\/(.*?)\/(.*)$/) ?? [];
+    const [, category, page] = entry?.match(/^_categories_partials_(.*)_((?:pages|subcats)_\d+)$/) ?? [];
     const refresh = document.querySelector('meta[http-equiv="refresh"]');
     let source_ele = null;
 
@@ -34,32 +35,36 @@
         }
     }
 
-    if (window.self === top_window && zim) {
+    if (window.self === top_window && book) {
         if (refresh) document.title = decodeURIComponent(entry).replaceAll('_', ' ');
 
-        const redirect_url = `${url.origin}/viewer#${zim}/${entry}${url.hash}`;
+        const redirect_url = `${url.origin}/viewer#${book}/${entry}${url.hash}`;
         console.log('Redirect url:', redirect_url);
         url.replace(redirect_url);
-    } else if (is_frame && zim && refresh) {
+    } else if (is_frame && book && refresh) {
         const refresh_url = refresh.getAttribute('content').match(/^\d+;URL='(.*)'$/)[1];
         console.log('Refresh url:', refresh_url);
         url.replace(refresh_url);
-    } else if (is_frame && zim && performance.getEntriesByType('navigation')[0]?.responseStatus === 404) {
+    } else if (is_frame && book && performance.getEntriesByType('navigation')[0]?.responseStatus === 404) {
         document.title = 'Search: ' + decodeURIComponent(entry);
         source_ele.style.display = 'none';
 
-        const search_url = `${url.origin}/search?books.name=${zim}&pattern=${encodeURIComponent(decodeURIComponent(entry))}`;
+        const search_url = `${url.origin}/search?books.name=${book}&pattern=${encodeURIComponent(decodeURIComponent(entry))}`;
         console.log('Search url:', search_url);
         url.replace(search_url);
-    } else if (is_frame && zim) {
-        const anchor = decodeURIComponent(url.hash.slice(1)).replaceAll('_', ' ');
-        if (anchor) document.title += ` - ${anchor}`;
+    } else if (is_frame && category) {
+        const category_url = `/content/${book}/${category.replaceAll('%2F', '/')}#${page}`;
+        console.log('Category url:', category_url);
+        url.replace(category_url);
+    } else if (is_frame && book) {
+        const section = decodeURIComponent(url.hash.slice(1)).replaceAll('_', ' ');
+        if (section) document.title += ` - ${section}`;
 
         const source_url = document.querySelector('link[rel="canonical"]')?.href;
         source_ele.style.display = source_url ? '' : 'none';
         if (source_url) source_ele.href = source_url + url.hash;
 
-        if (decodeURIComponent(entry).startsWith('Category:')) {
+        if (document.querySelector('.mw-category-group')) {
             const observer = new MutationObserver(() => {
                 for (const a of document.querySelectorAll('.mw-category-group a[target="_parent"]')) {
                     a.href = a.href.replace('/content/', '/viewer#');
@@ -70,6 +75,9 @@
                 childList: true,
                 subtree: true
             });
+
+            const [, kind] = url.hash.match(/^#(pages|subcats)_\d+$/) ?? [];
+            if (kind) window.displayCategoryPartial?.(kind === 'pages' ? 'mw-pages' : 'mw-subcategories', `/content/${book}/_categories_partials_${entry}_${url.hash.slice(1)}`);
         }
 
         document.querySelectorAll('.mw-collapsed').forEach(ele => {
@@ -79,6 +87,19 @@
             } else {
                 ele.classList.remove('mw-collapsed');
             }
+        });
+
+        // English Wikipedia
+        document.querySelectorAll('.autocollapse, .innercollapse').forEach(ele => {
+            ele.classList.remove('autocollapse', 'innercollapse');
+        });
+
+        // Minecraft Wiki, Wikipedia for Schools
+        document.querySelectorAll('.collapsible.collapsed').forEach(ele => ele.classList.remove('collapsed'));
+
+        // English Wiktionary, wikiHow
+        document.querySelectorAll('.NavFrame .NavContent, .references.aidata, #summary_wrapper').forEach(ele => {
+            ele.style.display = 'block';
         });
     } else if (is_frame && url.pathname === '/search') {
         document.title = 'Search: ' + new URLSearchParams(url.search).get('pattern');
