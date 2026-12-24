@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Kiwix
 // @namespace    https://github.com/lzybluee/Wiki
-// @version      2026.08.18
-// @description  1. Redirect content url to viewer url. 2. Redirect 404 page to search url. 3. Add source page button. 4. Auto-redirect http-equiv url (Firefox accessibility.blockautorefresh=true) 5. Fix url of multi-page categories
+// @version      2026.12.24
+// @description  1. Redirect content url to viewer url. 2. Redirect 404 page to search url. 3. Add source page button. 4. Auto-redirect http-equiv url (Firefox accessibility.blockautorefresh=true) 5. Fix url of multi-page categories 6. Auto-expand all collapsed items
 // @author       Lzy
 // @match        *://127.0.0.1:8080/*
 // @exclude      *://127.0.0.1:8080/*/_assets_/*
@@ -38,18 +38,18 @@
     if (window.self === top_window && matcher) {
         if (refresh) top_window.document.title = decodeURIComponent(matcher[2]).replaceAll('_', ' ');
 
-        const redirect_url = url.origin + '/viewer#' + matcher[1] + '/' + matcher[2];
+        const redirect_url = url.origin + '/viewer#' + matcher[1] + '/' + matcher[2] + url.hash;
         console.log('Redirect url:', redirect_url);
         url.replace(redirect_url);
     } else if (is_frame && matcher && refresh) {
         const refresh_url = refresh.getAttribute('content').match(/^\d+;URL='(.*)'$/)[1];
         console.log('Refresh url:', refresh_url);
         url.replace(refresh_url);
-    } else if (is_frame && matcher && document.title === 'Page not found' && !document.querySelector(`link[rel='canonical']`)) {
+    } else if (is_frame && matcher && performance.getEntriesByType('navigation')[0]?.responseStatus === 404) {
         top_window.document.title = 'Search: ' + decodeURIComponent(matcher[2]);
         source_ele.style.display = 'none';
 
-        const search_url = url.origin + '/search?books.name=' + matcher[1] + "&pattern=" + matcher[2];
+        const search_url = url.origin + '/search?books.name=' + matcher[1] + "&pattern=" + encodeURIComponent(decodeURIComponent(matcher[2]));
         console.log('Search url:', search_url);
         url.replace(search_url);
     } else if (is_frame && matcher) {
@@ -77,6 +77,15 @@
                 subtree: true
             });
         }
+
+        document.querySelectorAll('.mw-collapsed').forEach(ele => {
+            const collapsible = window.jQuery?.(ele).data('mw-collapsible');
+            if (collapsible) {
+                collapsible.expand();
+            } else {
+                ele.classList.remove('mw-collapsed');
+            }
+        });
     } else if (is_frame && url.pathname === '/search') {
         top_window.document.title = 'Search: ' + new URLSearchParams(url.search).get('pattern');
         source_ele.style.display = 'none';
