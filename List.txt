@@ -13,7 +13,7 @@ wikihow_zh_maxi_2024-09.zim
 wikinews_en_all_maxi_2026-04.zim
 wikinews_zh_all_maxi_2026-04.zim
 wikipedia_en-simple_all_maxi_2026-09.zim => Already latest: ('2026-09', '2026-09-27 21:51', '2.9G')
-wikipedia_en_all_maxi_2026-08.zim => Already latest: ('2026-08', '2026-09-08 18:38', '119G')
+wikipedia_en_all_maxi_2026-12.zim => Already latest: ('2026-12', '2026-12-27 07:42', '121G')
 wikipedia_en_for_schools_maxi_2024-08.zim
 wikipedia_lzh_all_maxi_2026-12.zim => Already latest: ('2026-12', '2026-12-13 06:15', '194M')
 wikipedia_zh_all_maxi_2026-08.zim => Already latest: ('2026-08', '2026-08-06 04:26', '25G')
