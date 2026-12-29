@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kiwix
 // @namespace    https://github.com/lzybluee/Wiki
-// @version      2026.12.24
+// @version      2026.12.29
 // @description  1. Redirect content url to viewer url. 2. Redirect 404 page to search url. 3. Add source page button. 4. Auto-redirect http-equiv url (Firefox accessibility.blockautorefresh=true) 5. Fix url of multi-page categories 6. Auto-expand all collapsed items
 // @author       Lzy
 // @match        *://127.0.0.1:8080/*
@@ -42,7 +42,7 @@
         console.log('Redirect url:', redirect_url);
         url.replace(redirect_url);
     } else if (is_frame && book && refresh) {
-        const refresh_url = refresh.getAttribute('content').match(/^\d+;URL='(.*)'$/)[1];
+        const refresh_url = refresh.getAttribute('content').match(/^\d+\s*;\s*url=['"]?(.*?)['"]?$/i)[1];
         console.log('Refresh url:', refresh_url);
         url.replace(refresh_url);
     } else if (is_frame && book && performance.getEntriesByType('navigation')[0]?.responseStatus === 404) {
@@ -89,17 +89,27 @@
             }
         });
 
-        // English Wikipedia
-        document.querySelectorAll('.autocollapse, .innercollapse').forEach(ele => {
-            ele.classList.remove('autocollapse', 'innercollapse');
+        [
+            // English Wikipedia
+            ['.autocollapse', 'autocollapse'],
+            ['.innercollapse', 'innercollapse'],
+            // Minecraft Wiki, Wikipedia for Schools
+            ['.collapsible.collapsed', 'collapsed'],
+            // Chinese Wiktionary
+            ['.inflection-table-collapsed', 'inflection-table-collapsed']
+        ].forEach(([query, name]) => {
+            document.querySelectorAll(query).forEach(ele => ele.classList.remove(name));
         });
 
-        // Minecraft Wiki, Wikipedia for Schools
-        document.querySelectorAll('.collapsible.collapsed').forEach(ele => ele.classList.remove('collapsed'));
-
-        // English Wiktionary, wikiHow
-        document.querySelectorAll('.NavFrame .NavContent, .references.aidata, #summary_wrapper').forEach(ele => {
-            ele.style.display = 'block';
+        [
+            // English Wiktionary
+            '.NavFrame .NavContent',
+            '.ns-0 ol > li > ul',
+            // wikiHow
+            '.references.aidata',
+            '#summary_wrapper'
+        ].forEach(query => {
+            document.querySelectorAll(query).forEach(ele => { ele.style.display = 'block'; });
         });
     } else if (is_frame && url.pathname === '/search') {
         document.title = 'Search: ' + new URLSearchParams(url.search).get('pattern');
